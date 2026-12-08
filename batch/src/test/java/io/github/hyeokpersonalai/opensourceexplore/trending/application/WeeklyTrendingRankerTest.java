@@ -18,6 +18,18 @@ class WeeklyTrendingRankerTest {
     private final WeeklyTrendingRanker ranker = new WeeklyTrendingRanker();
 
     @Test
+    @DisplayName("누적 스타가 적어도 7일간 더 많이 증가한 저장소가 앞선다")
+    void sortsByWeeklyIncreaseBeforeTotalStars() {
+        TrendingObservation current = observe("2026-12-08", candidate(1, 500), candidate(2, 200));
+        TrendingObservation baseline = observe("2026-12-01", candidate(1, 495), candidate(2, 170));
+
+        TrendingRanking ranking = ranker.rank(current, Optional.of(baseline)).rankings().getFirst();
+
+        assertThat(ranking.items())
+                .containsExactly(new TrendingEntry("2", 1, 30), new TrendingEntry("1", 2, 5));
+    }
+
+    @Test
     @DisplayName("스타 증가량이 같으면 누적 스타 수와 저장소 ID로 순위를 정한다")
     void calculatesNetIncreaseAndBreaksTiesByTotalThenId() {
         TrendingObservation current =
