@@ -24,6 +24,8 @@
 4. 태스크의 변경만 같은 브랜치에 푸시하고 Draft PR 하나를 엽니다. [PR 템플릿](.github/pull_request_template.md)에 따라 변경 이유, 핵심 구현 판단, 인수 조건과 실제 검증 결과를 남깁니다. 완료하는 태스크는 `Closes #태스크번호`로 연결하고 관련 이슈는 참고 링크로 연결합니다.
 5. `Closes #태스크번호`는 해당 PR이 기본 브랜치를 대상으로 할 때 적용됩니다. 선행 PR이 들어간 뒤 후속 태스크를 순서대로 머지합니다. 상위 스토리와 에픽은 각 사용자 흐름의 인수 조건을 확인한 뒤 닫습니다.
 
+테스트를 리뷰할 때 이름만 읽어도 어떤 상황에서 무엇을 보장하는지 확인할 수 있어야 합니다. 예를 들어 같은 날짜의 관측 재사용, 보존 기간 경계, 실패 후 재시도는 각 테스트로 구분합니다. 복잡한 잠금이나 파일 교체 동작에는 적용 이유와 보장 범위를 코드 가까이에 설명합니다.
+
 PR의 **AS-IS → TO-BE**에는 변경 전후 동작을 적습니다. 기존 동작에 미치는 영향과 직접 재현한 검증 결과를 기록하고, 남은 한계나 후속 작업은 관련 태스크에 연결합니다. 리뷰가 필요한 판단은 해당 파일이나 커밋과 함께 질문으로 남깁니다. [카카오페이손해보험 PR 사례](https://tech.kakaopay.com/post/kakaopayins-slow-pr-fast-dev/) · [LINE 야후 PR 작성 사례](https://techblog.lycorp.co.jp/ko/sharing-the-workflow-of-a-third-year-app-developer) · [우아한형제들 리뷰 템플릿](https://techblog.woowahan.com/2712/) · [카카오페이 리뷰 그라운드 룰](https://tech.kakaopay.com/post/remote-work-code-review/)
 
 [트렌딩 이슈와 PR 계획](docs/trending-delivery.md)
