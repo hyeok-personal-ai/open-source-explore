@@ -55,7 +55,7 @@
 
 - 첫 구현은 [#6](https://github.com/hyeok-personal-ai/open-source-explore/issues/6)부터 시작합니다. 구현과 테스트가 있는 프로젝트 기반이 기본 브랜치에 들어온 뒤 트렌딩 태스크 브랜치를 시작합니다.
 - [#9](https://github.com/hyeok-personal-ai/open-source-explore/issues/9)는 합의한 JSON 예시로 병행할 수 있습니다. [#8](https://github.com/hyeok-personal-ai/open-source-explore/issues/8)과 [#9](https://github.com/hyeok-personal-ai/open-source-explore/issues/9)가 모두 머지되면 배치 수집 결과를 사이트에서 확인합니다. 기간·언어·분야 UI도 계약이 확정되면 예시 데이터로 구현할 수 있습니다.
-- 위 브랜치는 최신 `main`에서 생성하는 태스크별 예정 이름입니다. 태스크마다 해당 이슈를 닫는 Draft PR 하나를 열고, 구현과 검증이 준비되면 PR 상태를 갱신합니다. 실제 PR은 GitHub 이슈에서 확인합니다.
+- 위 브랜치는 태스크별 예정 이름입니다. 독립 PR은 `main`을 대상으로 하고, 아직 머지되지 않은 선행 코드에 의존하면 선행 PR 브랜치를 기준으로 Draft를 올립니다. 태스크마다 해당 이슈를 닫는 Draft PR 하나를 열고, 구현과 검증이 준비되면 PR 상태를 갱신합니다. 실제 PR은 GitHub 이슈에서 확인합니다.
 - 태스크별 인수 조건과 검증 방법은 연결된 이슈에 기록합니다. 공수는 초기 추정으로, 작업 범위를 확인할 때 갱신합니다.
 
 ## 첫 PR의 커밋 예시
