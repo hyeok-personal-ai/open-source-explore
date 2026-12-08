@@ -8,6 +8,14 @@
 
 유형 라벨은 `bug`, `enhancement`, `epic`, `story`, `task` 중 하나를 사용합니다. 태스크는 `backend` 또는 `frontend`를 지정합니다. 트렌딩 배포 작업의 영역은 `backend`입니다. 우선순위는 `priority:high`, `priority:medium`, `priority:low`로 관리합니다.
 
+## 브랜치와 머지
+
+- `main`은 리뷰와 검사에 통과한 코드의 기준입니다. 태스크는 최신 `main`에서 `task/<이슈번호>-<작업명>`으로 시작합니다. 예를 들어 #6은 `task/6-github-api-candidates`입니다.
+- 선행 코드가 필요한 태스크는 해당 PR이 머지된 뒤 새 `main`에서 시작합니다. 합의한 계약이나 테스트 데이터로 진행할 수 있는 태스크는 각자 브랜치에서 병행합니다.
+- 여러 태스크를 머지 전에 함께 검증해야 할 때만 `story/<이슈번호>-<이름>`을 임시 통합 브랜치로 사용합니다. 각 태스크의 PR은 `main`을 대상으로 관리합니다.
+- **Rebase and merge**를 기본으로 사용해 작은 변경 커밋을 `main`에 개별 커밋으로 남깁니다. 리뷰에서 생긴 임시 수정 커밋을 하나로 합칠 때는 **Squash and merge**를 사용합니다. [GitHub 머지 방식](https://docs.github.com/en/pull-requests/reference/pull-request-merges)
+- 배치 관측·결과 발행을 도입하면 `data`에는 생성 데이터만 보관합니다. 기능 브랜치는 `main`에서 분기합니다.
+
 ## 태스크에서 PR까지
 
 1. 이슈의 인수 조건과 선행 작업을 확인하고 대상 브랜치를 최신 상태로 준비합니다.
