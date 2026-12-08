@@ -1,33 +1,33 @@
 # 트렌딩 이슈와 PR 계획
 
-에픽 [#1](https://github.com/hyeok-personal-ai/open-source-explore/issues/1)은 주간 트렌딩을 수집해 화면에서 확인하는 흐름으로 시작합니다. 이후 기간·언어·분야 탐색, 한국어 소개, 예약 수집과 배포를 연결합니다.
+에픽 [#1](https://github.com/hyeok-personal-ai/open-source-explore/issues/1)은 GitHub 공식 API로 후보를 수집하고 자체 주간 순위를 보여주는 흐름으로 시작합니다. [후보와 순위 계산 기준](trending-ranking.md) 이후 기간·언어·분야 탐색, 한국어 소개, 예약 수집과 배포를 연결합니다.
 
 ## 스토리와 태스크
 
-### 1. 이번 주 Top 10을 실제 데이터로 본다 [#2](https://github.com/hyeok-personal-ai/open-source-explore/issues/2)
+### 1. 이번 주 스타 증가 Top 10을 확인한다 [#2](https://github.com/hyeok-personal-ai/open-source-explore/issues/2)
 
-로컬에서 배치로 주간 데이터를 수집한 뒤 트렌딩 목록에 최대 10개, 홈에 같은 순위표의 상위 4개가 표시된다.
+로컬에서 스타를 관측하고 주간 순증가를 계산해 트렌딩 목록에 최대 10개, 홈에 같은 순위표의 상위 4개를 표시합니다. 비교할 관측이 부족하면 집계 중으로 표시합니다.
 
 | 태스크 | 영역 | 예정 브랜치 | 예상 공수 | 작업을 막는 선행 이슈 |
 | --- | --- | --- | --- | --- |
-| 1-1 GitHub 주간 Trending HTML 파싱 [#6](https://github.com/hyeok-personal-ai/open-source-explore/issues/6) | backend | `codex/trending-1-1-parse-weekly-html` | 2~4시간 | — |
-| 1-2 Spring Batch로 실제 주간 순위 수집 [#7](https://github.com/hyeok-personal-ai/open-source-explore/issues/7) | backend | `codex/trending-1-2-collect-weekly` | 2~4시간 | [#6](https://github.com/hyeok-personal-ai/open-source-explore/issues/6) |
-| 1-3 수집 결과를 trending.json으로 저장 [#8](https://github.com/hyeok-personal-ai/open-source-explore/issues/8) | backend | `codex/trending-1-3-save-trending-json` | 2~4시간 | [#7](https://github.com/hyeok-personal-ai/open-source-explore/issues/7) |
-| 1-4 실제 JSON으로 주간 트렌딩 Top 10 표시 [#9](https://github.com/hyeok-personal-ai/open-source-explore/issues/9) | frontend | `codex/trending-1-4-show-weekly-ranking` | 2~4시간 | — |
+| 1-1 GitHub REST API 저장소 후보 조회 [#6](https://github.com/hyeok-personal-ai/open-source-explore/issues/6) | backend | `codex/trending-1-1-github-api-candidates` | 2~4시간 | — |
+| 1-2 Spring Batch로 후보의 일별 스타 관측 저장 [#7](https://github.com/hyeok-personal-ai/open-source-explore/issues/7) | backend | `codex/trending-1-2-collect-weekly` | 2~4시간 | [#6](https://github.com/hyeok-personal-ai/open-source-explore/issues/6) |
+| 1-3 주간 자체 순위 계산과 trending.json 저장 [#8](https://github.com/hyeok-personal-ai/open-source-explore/issues/8) | backend | `codex/trending-1-3-save-trending-json` | 2~4시간 | [#7](https://github.com/hyeok-personal-ai/open-source-explore/issues/7) |
+| 1-4 자체 주간 순위와 집계 상태 표시 [#9](https://github.com/hyeok-personal-ai/open-source-explore/issues/9) | frontend | `codex/trending-1-4-show-weekly-ranking` | 2~4시간 | — |
 | 1-5 홈 주간 트렌딩을 실제 데이터로 표시 [#10](https://github.com/hyeok-personal-ai/open-source-explore/issues/10) | frontend | `codex/trending-1-5-show-home-preview` | 1~2시간 | [#9](https://github.com/hyeok-personal-ai/open-source-explore/issues/9) |
 
 ### 2. 관심 있는 저장소를 골라 원본까지 본다 [#3](https://github.com/hyeok-personal-ai/open-source-explore/issues/3)
 
-기간·언어·분야를 선택할 수 있고, 분야 필터가 원본 순위를 유지한다. 상세의 GitHub·README 링크가 열리고 목록 복귀 시 필터가 유지된다.
+기간·언어·분야를 선택할 수 있고, 분야 필터가 계산한 순위를 유지한다. 상세의 GitHub·README 링크가 열리고 목록 복귀 시 필터가 유지된다.
 
 | 태스크 | 영역 | 예정 브랜치 | 예상 공수 | 작업을 막는 선행 이슈 |
 | --- | --- | --- | --- | --- |
-| 2-1 일간·월간 순위표 수집 [#11](https://github.com/hyeok-personal-ai/open-source-explore/issues/11) | backend | `codex/trending-2-1-collect-periods` | 2~4시간 | [#8](https://github.com/hyeok-personal-ai/open-source-explore/issues/8) |
+| 2-1 일간·월간 관측 구간으로 자체 순위 계산 [#11](https://github.com/hyeok-personal-ai/open-source-explore/issues/11) | backend | `codex/trending-2-1-collect-periods` | 2~4시간 | [#8](https://github.com/hyeok-personal-ai/open-source-explore/issues/8) |
 | 2-2 트렌딩 기간 선택과 수집 시각 표시 [#12](https://github.com/hyeok-personal-ai/open-source-explore/issues/12) | frontend | `codex/trending-2-2-select-period` | 1~2시간 | [#9](https://github.com/hyeok-personal-ai/open-source-explore/issues/9) |
-| 2-3 GitHub 언어별 순위표 수집 [#13](https://github.com/hyeok-personal-ai/open-source-explore/issues/13) | backend | `codex/trending-2-3-collect-languages` | 2~4시간 | [#11](https://github.com/hyeok-personal-ai/open-source-explore/issues/11) |
+| 2-3 API 언어별 후보 수집과 자체 순위 계산 [#13](https://github.com/hyeok-personal-ai/open-source-explore/issues/13) | backend | `codex/trending-2-3-collect-languages` | 2~4시간 | [#11](https://github.com/hyeok-personal-ai/open-source-explore/issues/11) |
 | 2-4 언어 선택과 URL 상태 연결 [#14](https://github.com/hyeok-personal-ai/open-source-explore/issues/14) | frontend | `codex/trending-2-4-select-language` | 1~2시간 | [#12](https://github.com/hyeok-personal-ai/open-source-explore/issues/12) |
 | 2-5a 저장소 분야 분류 데이터 생성 [#15](https://github.com/hyeok-personal-ai/open-source-explore/issues/15) | backend | `codex/trending-2-5a-categorize-repositories` | 2~4시간 | [#8](https://github.com/hyeok-personal-ai/open-source-explore/issues/8) |
-| 2-5b 분야 필터와 원본 순위 유지 [#16](https://github.com/hyeok-personal-ai/open-source-explore/issues/16) | frontend | `codex/trending-2-5b-filter-topic` | 1~2시간 | [#14](https://github.com/hyeok-personal-ai/open-source-explore/issues/14) |
+| 2-5b 분야 필터와 자체 순위 번호 유지 [#16](https://github.com/hyeok-personal-ai/open-source-explore/issues/16) | frontend | `codex/trending-2-5b-filter-topic` | 1~2시간 | [#14](https://github.com/hyeok-personal-ai/open-source-explore/issues/14) |
 | 2-6 실제 저장소 상세와 GitHub 원본 연결 [#17](https://github.com/hyeok-personal-ai/open-source-explore/issues/17) | frontend | `codex/trending-2-6-show-repository-detail` | 2~4시간 | [#16](https://github.com/hyeok-personal-ai/open-source-explore/issues/16) |
 
 ### 3. 한국어 소개를 읽는다 [#4](https://github.com/hyeok-personal-ai/open-source-explore/issues/4)
@@ -62,8 +62,8 @@
 
 [#6](https://github.com/hyeok-personal-ai/open-source-explore/issues/6)의 변경은 아래처럼 검증 가능한 동작으로 나눌 수 있습니다.
 
-1. 트렌딩 행에서 저장소 ID·이름과 원본 순위를 추출하고 순서 보존을 검증합니다.
-2. 주요 언어·설명·주간 스타 증가 수를 추출하고 선택 필드 누락과 숫자 표기를 검증합니다.
-3. 정상적으로 빈 결과와 인식할 수 없는 응답을 구분하고 두 경우를 검증합니다.
+1. 공식 저장소 Search API 요청과 후보 검색 조건을 구성하고 요청을 검증합니다.
+2. 응답의 저장소 ID·누적 스타·언어·주제·라이선스를 읽고 후보 조건을 검증합니다.
+3. 정상 빈 결과, 불완전 응답, API 실패를 구분하고 고정 응답으로 검증합니다.
 
-수집 결과를 JSON으로 저장하고 그 파일을 검증하는 작업은 [#8](https://github.com/hyeok-personal-ai/open-source-explore/issues/8)에서 다룹니다.
+주간 스타 순증가를 계산하고 공개 JSON을 검증하는 작업은 [#8](https://github.com/hyeok-personal-ai/open-source-explore/issues/8)에서 다룹니다.
