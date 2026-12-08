@@ -4,6 +4,7 @@ import io.github.hyeokpersonalai.opensourceexplore.trending.domain.TrendingSnaps
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -22,15 +23,19 @@ public class TrendingSnapshotWriter {
         file = Path.of(dataDirectory).toAbsolutePath().resolve("output/trending.json");
     }
 
+    /**
+     * Serializes writes on this instance before taking the cross-process lock. The lock covers both
+     * the freshness check and replacement so a late run cannot overwrite newer data.
+     */
     public synchronized void write(TrendingSnapshot snapshot) {
         try {
             Files.createDirectories(file.getParent());
-            try (var channel =
+            try (FileChannel channel =
                             FileChannel.open(
                                     file.resolveSibling("trending.lock"),
                                     StandardOpenOption.CREATE,
                                     StandardOpenOption.WRITE);
-                    var lock = channel.lock()) {
+                    FileLock lock = channel.lock()) {
                 if (Files.exists(file)) {
                     TrendingSnapshot existing =
                             json.readValue(file.toFile(), TrendingSnapshot.class);
@@ -42,6 +47,7 @@ public class TrendingSnapshotWriter {
                 Path temporary = Files.createTempFile(file.getParent(), ".trending-", ".json");
                 try {
                     json.writerWithDefaultPrettyPrinter().writeValue(temporary.toFile(), snapshot);
+                    // A separate lock file keeps the lock valid while replacing the public JSON.
                     Files.move(
                             temporary,
                             file,

@@ -11,14 +11,16 @@ import io.github.hyeokpersonalai.opensourceexplore.trending.domain.TrendingSnaps
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class WeeklyTrendingRankerTest {
     private final WeeklyTrendingRanker ranker = new WeeklyTrendingRanker();
 
     @Test
+    @DisplayName("스타 증가량이 같으면 누적 스타 수와 저장소 ID로 순위를 정한다")
     void calculatesNetIncreaseAndBreaksTiesByTotalThenId() {
-        var current =
+        TrendingObservation current =
                 observe(
                         "2026-12-08",
                         candidate(3, 200),
@@ -26,7 +28,7 @@ class WeeklyTrendingRankerTest {
                         candidate(1, 250),
                         candidate(4, 100),
                         candidate(5, 300));
-        var baseline =
+        TrendingObservation baseline =
                 observe(
                         "2026-12-01",
                         candidate(3, 190),
@@ -34,7 +36,7 @@ class WeeklyTrendingRankerTest {
                         candidate(1, 240),
                         candidate(4, 130));
 
-        var snapshot = ranker.rank(current, Optional.of(baseline));
+        TrendingSnapshot snapshot = ranker.rank(current, Optional.of(baseline));
         assertThat(snapshot.rankings().getFirst().status()).isEqualTo("ready");
         assertThat(snapshot.rankings().getFirst().items())
                 .containsExactly(
@@ -45,24 +47,44 @@ class WeeklyTrendingRankerTest {
     }
 
     @Test
-    void distinguishesMissingObservationsFromAReadyEmptyRanking() {
-        var current = observe("2026-12-08", candidate(1, 100));
+    @DisplayName("7일 전 관측이 없으면 데이터 수집 중으로 표시한다")
+    void marksRankingAsCollectingWhenBaselineIsMissing() {
+        TrendingObservation current = observe("2026-12-08", candidate(1, 100));
 
-        assertThat(ranker.rank(current, Optional.empty()).rankings().getFirst().status())
-                .isEqualTo("collecting");
-        var unrelated = observe("2026-12-01", candidate(2, 90));
-        assertThat(ranker.rank(current, Optional.of(unrelated)).rankings().getFirst().status())
-                .isEqualTo("collecting");
+        TrendingRanking ranking = ranker.rank(current, Optional.empty()).rankings().getFirst();
 
-        var declining = observe("2026-12-01", candidate(1, 120));
-        var ready = ranker.rank(current, Optional.of(declining)).rankings().getFirst();
-        assertThat(ready.status()).isEqualTo("ready");
-        assertThat(ready.items()).isEmpty();
+        assertThat(ranking.status()).isEqualTo("collecting");
+        assertThat(ranking.items()).isEmpty();
     }
 
     @Test
-    void checksEveryRankReferenceBeforePublishing() {
-        var ranking =
+    @DisplayName("두 날짜 모두 관측된 저장소가 없으면 데이터 수집 중으로 표시한다")
+    void marksRankingAsCollectingWhenNoRepositoriesOverlap() {
+        TrendingObservation current = observe("2026-12-08", candidate(1, 100));
+        TrendingObservation baseline = observe("2026-12-01", candidate(2, 90));
+
+        TrendingRanking ranking = ranker.rank(current, Optional.of(baseline)).rankings().getFirst();
+
+        assertThat(ranking.status()).isEqualTo("collecting");
+        assertThat(ranking.items()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("비교할 수 있지만 스타가 증가한 저장소가 없으면 빈 순위를 발행한다")
+    void returnsEmptyReadyRankingWhenNoRepositoriesGainStars() {
+        TrendingObservation current = observe("2026-12-08", candidate(1, 100));
+        TrendingObservation baseline = observe("2026-12-01", candidate(1, 120));
+
+        TrendingRanking ranking = ranker.rank(current, Optional.of(baseline)).rankings().getFirst();
+
+        assertThat(ranking.status()).isEqualTo("ready");
+        assertThat(ranking.items()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("메타데이터에 없는 저장소를 참조하면 공개 스냅샷을 생성할 수 없다")
+    void rejectsRankReferencesMissingFromRepositoryMetadata() {
+        TrendingRanking ranking =
                 new TrendingRanking(
                         "weekly",
                         "all",
