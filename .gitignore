@@ -1,0 +1,11 @@
+/.gradle/
+/.idea/
+*.iml
+**/build/
+/site/node_modules/
+/site/dist/
+/site/coverage/
+/local-data/
+.env
+.env.*
+!.env.example
