@@ -1,0 +1,19 @@
+# 기여 가이드
+
+## 작업 구조
+
+에픽은 사용자 흐름 전체를, 스토리는 사용자가 확인할 결과를, 태스크는 한 PR에서 검증할 변경 범위를 정의합니다. GitHub의 Sub-issues로 세 계층을 연결합니다. 작업을 실제로 막는 선행 이슈에는 Blocked by 관계를 추가합니다. API·JSON 계약이 정해져 예시 데이터로 병행할 수 있는 작업은 참고 계약을 연결합니다. [GitHub 하위 이슈](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues) · [이슈 의존성](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies)
+
+이슈에는 대상 범위, 인수 조건, 검증 방법을 적습니다. 태스크에는 예상 공수와 관련 계약을 추가하고, 이슈를 시작할 때 담당자를 지정합니다. 공수는 구현·테스트·PR 작성에 드는 실작업 시간의 범위입니다. 스토리와 에픽은 하위 작업을 기준으로 공수와 일정을 갱신합니다.
+
+유형 라벨은 `bug`, `enhancement`, `epic`, `story`, `task` 중 하나를 사용합니다. 태스크는 `backend` 또는 `frontend`를 지정합니다. 트렌딩 배포 작업의 영역은 `backend`입니다. 우선순위는 `priority:high`, `priority:medium`, `priority:low`로 관리합니다.
+
+## 태스크에서 PR까지
+
+1. 이슈의 인수 조건과 선행 작업을 확인하고 대상 브랜치를 최신 상태로 준비합니다.
+2. 변경을 독립적으로 설명하고 검증할 수 있는 가장 작은 단위로 나눕니다. 관련 동작과 테스트는 같은 커밋에 담습니다. 커밋 메시지는 `feat(batch): 주간 트렌딩 저장소와 원본 순위 추출`처럼 무엇을 바꿨는지 드러냅니다.
+3. 변경에 맞는 검사를 실행합니다. Java는 Gradle의 Spotless 검사와 테스트를 실행하고, 프런트엔드는 `site/`에서 포맷 검사·린트·테스트·빌드를 실행합니다. 실행한 명령과 결과를 PR에 기록합니다.
+4. 태스크의 변경만 같은 브랜치에 푸시하고 Draft PR 하나를 엽니다. PR 본문에 `Closes #태스크번호`를 적고 인수 조건과 실제 검증 결과를 남깁니다.
+5. 기본 브랜치에 머지하면 연결된 태스크가 닫힙니다. 상위 스토리와 에픽은 각 사용자 흐름의 인수 조건을 확인한 뒤 닫습니다.
+
+[트렌딩 이슈와 PR 계획](docs/trending-delivery.md)
