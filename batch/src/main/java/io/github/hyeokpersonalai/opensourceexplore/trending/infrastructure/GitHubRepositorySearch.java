@@ -10,39 +10,10 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
-import java.util.regex.Pattern;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 public class GitHubRepositorySearch {
-    private static final String GITHUB = "https://github.com/";
-    private static final Pattern REPOSITORY_NAME = Pattern.compile("[A-Za-z0-9-]+/[A-Za-z0-9_.-]+");
-    private static final Set<String> LICENSES =
-            Set.of(
-                    "MIT",
-                    "Apache-2.0",
-                    "BSD-2-Clause",
-                    "BSD-3-Clause",
-                    "MPL-2.0",
-                    "GPL-2.0",
-                    "GPL-2.0-only",
-                    "GPL-2.0-or-later",
-                    "GPL-3.0",
-                    "GPL-3.0-only",
-                    "GPL-3.0-or-later",
-                    "LGPL-2.1",
-                    "LGPL-2.1-only",
-                    "LGPL-2.1-or-later",
-                    "LGPL-3.0",
-                    "LGPL-3.0-only",
-                    "LGPL-3.0-or-later",
-                    "AGPL-3.0",
-                    "AGPL-3.0-only",
-                    "AGPL-3.0-or-later");
-    private final JsonMapper json = JsonMapper.builder().build();
+    private final GitHubSearchResponseParser parser;
     private final HttpClient http;
     private final URI endpoint;
     private final String token;
@@ -59,6 +30,7 @@ public class GitHubRepositorySearch {
         this.token = token;
         this.minStars = minStars;
         this.limit = limit;
+        this.parser = new GitHubSearchResponseParser(minStars);
     }
 
     public List<TrendingCandidate> search(LocalDate observationDate) {
@@ -94,7 +66,7 @@ public class GitHubRepositorySearch {
             throw new IllegalStateException(
                     "GitHub repository search returned HTTP " + response.statusCode() + retryAfter);
         }
-        return readCandidates(response.body());
+        return parser.parse(response.body());
     }
 
     private HttpResponse<String> sendRequest(HttpRequest request) {
@@ -106,57 +78,5 @@ public class GitHubRepositorySearch {
         } catch (IOException failure) {
             throw new IllegalStateException("GitHub repository search failed", failure);
         }
-    }
-
-    private List<TrendingCandidate> readCandidates(String body) {
-        JsonNode result = json.readTree(body);
-        JsonNode incomplete = result.path("incomplete_results");
-        JsonNode items = result.path("items");
-        if (!incomplete.isBoolean() || !items.isArray()) {
-            throw new IllegalStateException("Unexpected GitHub repository search response");
-        }
-        if (incomplete.asBoolean()) {
-            throw new IllegalStateException("GitHub repository search returned incomplete results");
-        }
-
-        var candidates = new LinkedHashMap<Long, TrendingCandidate>();
-        for (JsonNode item : items) {
-            String license = item.path("license").path("spdx_id").asString("");
-            if (!LICENSES.contains(license)
-                    || item.path("private").asBoolean(true)
-                    || item.path("archived").asBoolean(true)
-                    || item.path("fork").asBoolean(true)) {
-                continue;
-            }
-            long id = item.path("id").asLong(-1);
-            long stars = item.path("stargazers_count").asLong(-1);
-            String name = item.path("full_name").asString("");
-            String url = item.path("html_url").asString("");
-            if (id <= 0
-                    || stars < 0
-                    || !REPOSITORY_NAME.matcher(name).matches()
-                    || !url.equals(GITHUB + name)) {
-                throw new IllegalStateException("Invalid public GitHub repository metadata");
-            }
-            if (stars >= minStars) {
-                List<String> topics =
-                        item.path("topics")
-                                .valueStream()
-                                .filter(JsonNode::isString)
-                                .map(JsonNode::asString)
-                                .toList();
-                candidates.putIfAbsent(
-                        id,
-                        new TrendingCandidate(
-                                id,
-                                name,
-                                url,
-                                item.path("language").asString(""),
-                                topics,
-                                license,
-                                stars));
-            }
-        }
-        return List.copyOf(candidates.values());
     }
 }
