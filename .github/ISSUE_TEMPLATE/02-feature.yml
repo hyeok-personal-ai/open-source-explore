@@ -1,0 +1,40 @@
+name: "기능 제안"
+description: "새 기능이나 개선을 제안합니다."
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: "배경과 목적"
+      description: "누구의 어떤 문제를 해결하려는지 적어주세요."
+    validations:
+      required: true
+  - type: textarea
+    id: requirements
+    attributes:
+      label: "상세 요구사항"
+      description: "정상 동작과 필요한 예외 처리 기준을 적어주세요."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "인수 조건"
+      description: "확인할 수 있는 결과를 적고 필요한 실패·예외도 포함해주세요."
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: "참고 자료"
+      description: "관련 이슈, Figma, 기획, 데이터 계약 또는 검토한 대안을 연결해주세요."
+    validations:
+      required: false
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "우선순위 제안"
+      description: "등록 후 해당 priority 라벨을 지정합니다."
+      options: ["High","Medium","Low"]
+    validations:
+      required: false
