@@ -5,6 +5,7 @@ import io.github.hyeokpersonalai.opensourceexplore.trending.domain.TrendingObser
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -30,17 +31,21 @@ public class TrendingObservationStore {
         file = Path.of(dataDirectory).toAbsolutePath().resolve("state/trending-observations.json");
     }
 
+    /**
+     * Serializes calls to this store before acquiring the file lock to avoid overlapping JVM locks.
+     * The file lock protects the read, fetch, and write sequence across processes.
+     */
     public synchronized TrendingObservation collect(
             Instant instant, Supplier<List<TrendingCandidate>> fetch) {
         LocalDate date = TrendingObservation.utcDate(instant);
         try {
             Files.createDirectories(file.getParent());
-            try (var channel =
+            try (FileChannel channel =
                             FileChannel.open(
                                     file.resolveSibling("trending-observations.lock"),
                                     StandardOpenOption.CREATE,
                                     StandardOpenOption.WRITE);
-                    var lock = channel.lock()) {
+                    FileLock lock = channel.lock()) {
                 ObservationHistory history = history();
                 Optional<TrendingObservation> existing = history.find(date);
                 if (existing.isPresent()) {
@@ -48,7 +53,7 @@ public class TrendingObservationStore {
                 }
                 TrendingObservation observation =
                         new TrendingObservation(date.toString(), instant.toString(), fetch.get());
-                var retained = new ArrayList<>(history.observations());
+                List<TrendingObservation> retained = new ArrayList<>(history.observations());
                 retained.add(observation);
                 retained.sort(Comparator.comparing(TrendingObservation::date));
                 LocalDate cutoff = LocalDate.parse(retained.getLast().date()).minusDays(30);
@@ -72,6 +77,7 @@ public class TrendingObservationStore {
         Path temporary = Files.createTempFile(file.getParent(), ".trending-observations-", ".json");
         try {
             json.writerWithDefaultPrettyPrinter().writeValue(temporary.toFile(), history);
+            // Readers can open either complete version while writers hold the separate lock file.
             Files.move(
                     temporary,
                     file,
