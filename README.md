@@ -15,7 +15,7 @@ Spring Boot CLI와 Spring Batch가 GitHub Actions에서 실행됩니다. 배치 
 
 ## 로컬 개발
 
-Java 25와 Node.js 24 LTS를 사용합니다. Gradle Wrapper가 프로젝트의 Gradle 버전을 맞춥니다. 백엔드는 Spring Boot 4.1.3과 Spring AI 2.0.3을 사용하고, 프런트엔드는 React·TypeScript·Vite로 구성합니다. 기본 프로필은 외부 모델 서버 없이 시작합니다. 현재 다섯 개 배치 Job의 구조와 예시 데이터로 사용하는 사이트 화면이 준비되어 있습니다. 배치 자동 실행은 기본 설정에서 꺼져 있습니다. 실제 트렌딩 수집과 Pages 배포는 첫 데이터 연동 범위입니다.
+Java 25와 Node.js 24 LTS를 사용합니다. Gradle Wrapper가 프로젝트의 Gradle 버전을 맞춥니다. 백엔드는 Spring Boot 4.1.3과 Spring AI 2.0.3을 사용하고, 프런트엔드는 React·TypeScript·Vite로 구성합니다. 기본 프로필은 외부 모델 서버 없이 시작합니다. 주간 트렌딩은 실제 배치 결과를 읽습니다. 배치 자동 실행은 기본 설정에서 꺼져 있습니다. Pages 배포와 다른 메뉴의 데이터 연동은 후속 작업입니다.
 
 ### Java 배치
 
@@ -35,6 +35,18 @@ Ollama 연동을 확인할 때는 Ollama 서버를 시작하고 모델을 직접
 ollama pull qwen3:1.7b
 .\gradlew.bat :batch:bootRun --args="--spring.profiles.active=ollama"
 ```
+
+### 주간 트렌딩 수집과 화면 확인
+
+저장소 루트에서 트렌딩 Job을 실행합니다. Gradle의 `bootRun`은 `batch/`에서 실행되므로 데이터 경로를 지정합니다.
+
+```powershell
+.\gradlew.bat :batch:bootRun --args="--spring.batch.job.enabled=true --spring.batch.job.name=trendingJob --trending.data-dir=../local-data"
+```
+
+배치는 `local-data/state/trending-observations.json`에 일별 스타 관측을, `local-data/output/trending.json`에 주간 결과를 생성합니다. 첫 관측 후 기준일 데이터가 준비될 때까지 목록과 홈에 **집계 중**이 표시됩니다. GitHub 검색 인증이 필요하면 실행할 터미널에 `GITHUB_TOKEN`을 주입할 수 있습니다.
+
+`site/`에서 `npm run dev`를 실행하면 같은 결과를 읽습니다. 별도 검증 데이터 디렉터리를 읽을 때는 Vite를 시작하기 전에 `TRENDING_DATA_DIR`을 해당 절대 경로로 지정합니다.
 
 ### React 사이트
 
