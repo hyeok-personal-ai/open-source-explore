@@ -1,0 +1,54 @@
+name: "에픽"
+description: "여러 스토리로 이뤄진 전체 사용자 흐름을 정의합니다."
+labels: ["epic"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: "사용자 목표"
+      description: "누가, 어떤 상황에서, 무엇을 할 수 있어야 하나요?"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: "범위"
+      description: "포함할 범위와 필요하면 제외할 범위를 작성해주세요."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "인수 조건"
+      description: "확인할 수 있는 결과를 적고 필요한 실패·예외도 포함해주세요."
+    validations:
+      required: true
+  - type: textarea
+    id: timeline
+    attributes:
+      label: "예상 일정"
+      description: "하위 스토리를 기준으로 기간이나 목표 시점을 적어주세요. 산정 전이면 미정으로 기록합니다."
+    validations:
+      required: true
+  - type: textarea
+    id: children
+    attributes:
+      label: "하위 스토리 계획"
+      description: "스토리 목록을 적어주세요. 등록 후 실제 하위 이슈로 연결합니다."
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: "참고 자료"
+      description: "관련 이슈, Figma, 기획, 데이터 계약 또는 검토한 대안을 연결해주세요."
+    validations:
+      required: false
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "우선순위 제안"
+      description: "등록 후 해당 priority 라벨을 지정합니다."
+      options: ["High","Medium","Low"]
+    validations:
+      required: false

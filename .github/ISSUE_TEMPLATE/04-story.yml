@@ -1,0 +1,61 @@
+name: "스토리"
+description: "사용자가 확인할 수 있는 결과를 정의합니다."
+labels: ["story"]
+body:
+  - type: input
+    id: parent
+    attributes:
+      label: "상위 이슈"
+      description: "부모 이슈 번호 또는 URL을 적어주세요. 등록 후 GitHub Sub-issues로 연결합니다."
+    validations:
+      required: true
+  - type: textarea
+    id: flow
+    attributes:
+      label: "사용자 흐름"
+      description: "누가 어떤 상황에서 어떤 결과를 얻어야 하는지 적어주세요."
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: "범위"
+      description: "포함할 범위와 필요하면 제외할 범위를 작성해주세요."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "인수 조건"
+      description: "확인할 수 있는 결과를 적고 필요한 실패·예외도 포함해주세요."
+    validations:
+      required: true
+  - type: textarea
+    id: estimate
+    attributes:
+      label: "예상 공수 및 일정"
+      description: "하위 태스크 공수 합계와 필요한 경우 완료 목표일을 적어주세요. 산정 전이면 미정으로 기록합니다."
+    validations:
+      required: true
+  - type: textarea
+    id: children
+    attributes:
+      label: "하위 태스크 계획"
+      description: "태스크 목록을 적어주세요. 등록 후 실제 하위 이슈로 연결합니다."
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: "참고 자료"
+      description: "관련 이슈, Figma, 기획, 데이터 계약 또는 검토한 대안을 연결해주세요."
+    validations:
+      required: false
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "우선순위 제안"
+      description: "등록 후 해당 priority 라벨을 지정합니다."
+      options: ["High","Medium","Low"]
+    validations:
+      required: false
