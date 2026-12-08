@@ -1,17 +1,16 @@
 import { Link } from 'react-router';
 import { contributions, contributionPath } from '../../../entities/contribution';
-import {
-  defaultTrending,
-  getRanking,
-  languageLabel,
-  trendingPath,
-} from '../../../entities/repository';
+import { TrendingStatus } from '../../../entities/repository/TrendingStatus';
+import { weeklyRanking } from '../../../entities/repository/trendingSnapshot';
+import { useTrendingSnapshot } from '../../../entities/repository/useTrendingSnapshot';
 import { spotlightCards } from '../../../entities/spotlight';
 import { studyGuides } from '../../../entities/study';
 import { ExternalLink, PageHeading, Panel } from '../../../shared/ui';
 
 export function HomePage() {
-  const ranking = getRanking(defaultTrending).slice(0, 4);
+  const { state, retry } = useTrendingSnapshot();
+  const snapshot = state.kind === 'snapshot' ? state.snapshot : undefined;
+  const ranking = snapshot ? weeklyRanking(snapshot) : undefined;
   const spotlight = spotlightCards[0];
 
   return (
@@ -21,21 +20,28 @@ export function HomePage() {
         description="요즘 뜨는 프로젝트를 발견하고, 궁금한 변화는 코드까지 따라가 보세요."
       />
       <div className="home-top">
-        <Panel title="이번 주 트렌딩" aside="GitHub Trending · 주간">
-          <ol className="preview-ranks">
-            {ranking.map(({ sourceRank, repository }) => (
-              <li key={repository.fullName}>
-                <span className="rank mono">{String(sourceRank).padStart(2, '0')}</span>
-                <div className="preview-text">
-                  <Link className="mono item-title" to={trendingPath(repository)}>
-                    {repository.fullName}
-                  </Link>
-                  <p>{repository.description}</p>
-                </div>
-                <span className="meta mono">{languageLabel(repository.language)}</span>
-              </li>
-            ))}
-          </ol>
+        <Panel title="이번 주 트렌딩" aside="오픈소스 탐색기 자체 순위">
+          {snapshot && ranking?.status === 'ready' && ranking.items.length > 0 ? (
+            <ol className="preview-ranks">
+              {ranking.items.slice(0, 4).map((item) => {
+                const repository = snapshot.repositories[item.repositoryId];
+                return (
+                  <li key={item.repositoryId}>
+                    <span className="rank mono">{String(item.rank).padStart(2, '0')}</span>
+                    <div className="preview-text">
+                      <Link className="mono item-title" to={`/trending/${repository.fullName}`}>
+                        {repository.fullName}
+                      </Link>
+                      <p>7일간 스타 +{item.netStarsChange.toLocaleString('ko-KR')}</p>
+                    </div>
+                    <span className="meta mono">{repository.primaryLanguage || '—'}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <TrendingStatus state={state} retry={retry} />
+          )}
           <Link className="text-link panel-more" to="/trending">
             Top 10 전체 보기
           </Link>

@@ -66,7 +66,7 @@ export function AppLayout() {
       <footer className="site-footer">
         <div className="container footer-layout">
           <span className="mono">open-source-explore</span>
-          <span>순위·업데이트·이슈 상태는 화면 확인용 예시 데이터예요.</span>
+          <span>기술 슬롯·기여하기·코드 읽기는 화면 확인용 예시 데이터예요.</span>
         </div>
       </footer>
     </div>
