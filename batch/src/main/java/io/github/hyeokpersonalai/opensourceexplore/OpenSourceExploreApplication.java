@@ -7,6 +7,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class OpenSourceExploreApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(OpenSourceExploreApplication.class, args);
+        var context = SpringApplication.run(OpenSourceExploreApplication.class, args);
+        if (context.getEnvironment()
+                .getProperty("spring.batch.job.enabled", Boolean.class, false)) {
+            System.exit(SpringApplication.exit(context));
+        }
     }
 }
