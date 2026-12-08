@@ -14,15 +14,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-@Component
 public class GitHubRepositorySearch {
-    private static final URI ENDPOINT = URI.create("https://api.github.com/search/repositories");
     private static final String GITHUB = "https://github.com/";
     private static final Pattern REPOSITORY_NAME = Pattern.compile("[A-Za-z0-9-]+/[A-Za-z0-9_.-]+");
     private static final Set<String> LICENSES =
@@ -53,19 +48,6 @@ public class GitHubRepositorySearch {
     private final String token;
     private final int minStars;
     private final int limit;
-
-    @Autowired
-    public GitHubRepositorySearch(
-            @Value("${trending.github.token:${GITHUB_TOKEN:}}") String token,
-            @Value("${trending.github.min-stars:50}") int minStars,
-            @Value("${trending.github.candidate-limit:100}") int limit) {
-        this(
-                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build(),
-                ENDPOINT,
-                token,
-                minStars,
-                limit);
-    }
 
     GitHubRepositorySearch(HttpClient http, URI endpoint, String token, int minStars, int limit) {
         if (minStars < 0 || limit < 1 || limit > 100) {
@@ -102,15 +84,7 @@ public class GitHubRepositorySearch {
         if (!token.isBlank()) {
             request.header("Authorization", "Bearer " + token);
         }
-        HttpResponse<String> response;
-        try {
-            response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("GitHub repository search interrupted", interrupted);
-        } catch (IOException failure) {
-            throw new IllegalStateException("GitHub repository search failed", failure);
-        }
+        HttpResponse<String> response = sendRequest(request.build());
         if (response.statusCode() != 200) {
             String retryAfter =
                     response.headers()
@@ -121,6 +95,17 @@ public class GitHubRepositorySearch {
                     "GitHub repository search returned HTTP " + response.statusCode() + retryAfter);
         }
         return readCandidates(response.body());
+    }
+
+    private HttpResponse<String> sendRequest(HttpRequest request) {
+        try {
+            return http.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("GitHub repository search interrupted", interrupted);
+        } catch (IOException failure) {
+            throw new IllegalStateException("GitHub repository search failed", failure);
+        }
     }
 
     private List<TrendingCandidate> readCandidates(String body) {
