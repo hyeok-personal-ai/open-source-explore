@@ -1,72 +1,62 @@
-import { Link, useLocation, useParams } from 'react-router';
-import {
-  findRepository,
-  getRanking,
-  languageLabel,
-  periods,
-  repositoryUrl,
-  defaultTrending,
-  languages,
-} from '../../../entities/repository';
+import { Link, useParams } from 'react-router';
+import { TrendingStatus } from '../../../entities/repository/TrendingStatus';
+import { weeklyRanking } from '../../../entities/repository/trendingSnapshot';
+import { useTrendingSnapshot } from '../../../entities/repository/useTrendingSnapshot';
 import { ExternalLink, MissingPage, PageHeading, Panel } from '../../../shared/ui';
 
 export function TrendingDetailPage() {
   const { owner, repo } = useParams();
-  const { search } = useLocation();
-  const repository = findRepository(owner, repo);
-  if (!repository) return <MissingPage backTo="/trending" backLabel="트렌딩 목록으로 돌아가기" />;
+  const { state, retry } = useTrendingSnapshot();
+  if (state.kind !== 'snapshot')
+    return (
+      <Panel title="트렌딩 저장소">
+        <TrendingStatus state={state} retry={retry} />
+      </Panel>
+    );
 
-  const searchParams = new URLSearchParams(search);
-  const period = periods.find((item) => item.id === searchParams.get('period')) ?? periods[1];
-  const language =
-    languages.find(([id]) => id === searchParams.get('language'))?.[0] ?? defaultTrending.language;
-  const rank = getRanking({ period: period.id, language, topic: 'all' }).find(
-    (entry) => entry.repository === repository,
-  )?.sourceRank;
-  const url = repositoryUrl(repository);
+  const { snapshot } = state;
+  const ranking = weeklyRanking(snapshot);
+  const entry = ranking?.items.find(
+    ({ repositoryId }) =>
+      snapshot.repositories[repositoryId].fullName.toLowerCase() ===
+      `${owner}/${repo}`.toLowerCase(),
+  );
+  if (!entry) return <MissingPage backTo="/trending" backLabel="트렌딩 목록으로 돌아가기" />;
 
+  const repository = snapshot.repositories[entry.repositoryId];
   return (
     <>
-      <Link className="text-link back-link" to={{ pathname: '/trending', search }}>
+      <Link className="text-link back-link" to="/trending">
         트렌딩으로 돌아가기
       </Link>
-      <PageHeading title={repository.fullName} description={repository.description} />
+      <PageHeading title={repository.fullName} description="오픈소스 탐색기 자체 주간 순위" />
       <div className="detail-grid">
-        <div className="panel-stack">
-          <Panel title="어떤 문제를 풀어요?">
-            <p>{repository.studyNote}</p>
-          </Panel>
-          <Panel title="어디부터 보면 좋아요?">
-            <ol className="reading-list">
-              {repository.documentation.map(({ label, url: docsUrl }, index) => (
-                <li key={docsUrl}>
-                  <span className="rank mono">{String(index + 1).padStart(2, '0')}</span>
-                  <ExternalLink href={docsUrl}>{label} 열기</ExternalLink>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-        </div>
-        <div className="panel-stack">
-          <Panel title="트렌딩 정보">
-            <dl className="key-values">
-              <div>
-                <dt>{period.label} 예시 순위</dt>
-                <dd>{rank ?? '순위 없음'}</dd>
-              </div>
-              <div>
-                <dt>주요 언어</dt>
-                <dd>{languageLabel(repository.language)}</dd>
-              </div>
-            </dl>
-          </Panel>
-          <Panel title="원본 자료">
-            <div className="source-links">
-              <ExternalLink href={url}>GitHub 저장소 열기</ExternalLink>
-              <ExternalLink href={`${url}#readme`}>README 열기</ExternalLink>
+        <Panel title="트렌딩 정보">
+          <dl className="key-values">
+            <div>
+              <dt>주간 순위</dt>
+              <dd>{entry.rank}위</dd>
             </div>
-          </Panel>
-        </div>
+            <div>
+              <dt>스타 순증가</dt>
+              <dd>+{entry.netStarsChange.toLocaleString('ko-KR')}</dd>
+            </div>
+            <div>
+              <dt>주요 언어</dt>
+              <dd>{repository.primaryLanguage || '—'}</dd>
+            </div>
+            <div>
+              <dt>라이선스</dt>
+              <dd>{repository.license}</dd>
+            </div>
+          </dl>
+        </Panel>
+        <Panel title="원본 자료">
+          <div className="source-links">
+            <ExternalLink href={repository.url}>GitHub 저장소 열기</ExternalLink>
+            <ExternalLink href={`${repository.url}#readme`}>README 열기</ExternalLink>
+          </div>
+        </Panel>
       </div>
     </>
   );

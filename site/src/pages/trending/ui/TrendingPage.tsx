@@ -1,82 +1,63 @@
-import { Link, useSearchParams } from 'react-router';
-import {
-  defaultTrending,
-  getRanking,
-  languageLabel,
-  periods,
-  repositoryUrl,
-  trendingPath,
-} from '../../../entities/repository';
-import { EmptyState, ExternalLink, PageHeading, Panel } from '../../../shared/ui';
-import { readTrendingQuery, writeTrendingQuery } from '../model/trendingQuery';
-import { TrendingFilters } from './TrendingFilters';
+import { Link } from 'react-router';
+import { TrendingStatus } from '../../../entities/repository/TrendingStatus';
+import { observedDate, weeklyRanking } from '../../../entities/repository/trendingSnapshot';
+import { useTrendingSnapshot } from '../../../entities/repository/useTrendingSnapshot';
+import { ExternalLink, PageHeading, Panel } from '../../../shared/ui';
 
 export function TrendingPage() {
-  const [search, setSearch] = useSearchParams();
-  const query = readTrendingQuery(search);
-  const ranking = getRanking(query);
-  const period = periods.find(({ id }) => id === query.period)?.label;
-  const detailSearch = writeTrendingQuery(query).toString();
+  const { state, retry } = useTrendingSnapshot();
+  const snapshot = state.kind === 'snapshot' ? state.snapshot : undefined;
+  const ranking = snapshot ? weeklyRanking(snapshot) : undefined;
 
   return (
     <>
       <PageHeading
         title="트렌딩"
-        description="기간, 언어, 분야를 골라 GitHub에서 주목받는 저장소를 살펴봐요."
+        description="공식 GitHub API에서 관측한 후보를 최근 7일 스타 순증가로 정렬해요."
       />
-      <TrendingFilters query={query} onChange={(next) => setSearch(writeTrendingQuery(next))} />
-      <Panel
-        title={`${period} Top 10`}
-        aside={`GitHub Trending · ${languageLabel(query.language)}`}
-      >
-        {ranking.length ? (
+      <Panel title="주간 Top 10" aside="오픈소스 탐색기 자체 순위">
+        {ranking && (
+          <p className="meta">
+            마지막 관측 ·{' '}
+            <time dateTime={ranking.observedAt}>{observedDate(ranking.observedAt)} KST</time>
+          </p>
+        )}
+        {ranking?.status === 'ready' && ranking.items.length > 0 && snapshot ? (
           <div className="table-scroll">
             <table className="data-table ranking-table">
               <thead>
                 <tr>
                   <th scope="col">순위</th>
                   <th scope="col">저장소</th>
-                  <th scope="col">한 줄 소개</th>
+                  <th scope="col">스타 순증가</th>
                   <th scope="col">언어</th>
                   <th scope="col">원본</th>
                 </tr>
               </thead>
               <tbody>
-                {ranking.map(({ sourceRank, repository }) => (
-                  <tr key={repository.fullName}>
-                    <td className="rank mono">{String(sourceRank).padStart(2, '0')}</td>
-                    <th scope="row">
-                      <Link
-                        className="item-title mono"
-                        to={{ pathname: trendingPath(repository), search: detailSearch }}
-                      >
-                        {repository.fullName}
-                      </Link>
-                    </th>
-                    <td>{repository.description}</td>
-                    <td className="meta mono">{languageLabel(repository.language)}</td>
-                    <td>
-                      <ExternalLink href={repositoryUrl(repository)}>저장소 보기</ExternalLink>
-                    </td>
-                  </tr>
-                ))}
+                {ranking.items.slice(0, 10).map((item) => {
+                  const repository = snapshot.repositories[item.repositoryId];
+                  return (
+                    <tr key={item.repositoryId}>
+                      <td className="rank mono">{String(item.rank).padStart(2, '0')}</td>
+                      <th scope="row">
+                        <Link className="item-title mono" to={`/trending/${repository.fullName}`}>
+                          {repository.fullName}
+                        </Link>
+                      </th>
+                      <td className="mono">+{item.netStarsChange.toLocaleString('ko-KR')}</td>
+                      <td className="meta mono">{repository.primaryLanguage || '—'}</td>
+                      <td>
+                        <ExternalLink href={repository.url}>저장소 보기</ExternalLink>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState
-            title="조건에 맞는 저장소가 없어요"
-            description="언어나 분야를 바꾸면 더 많은 저장소를 볼 수 있어요."
-            action={
-              <button
-                className="button"
-                type="button"
-                onClick={() => setSearch(writeTrendingQuery(defaultTrending))}
-              >
-                필터 초기화
-              </button>
-            }
-          />
+          <TrendingStatus state={state} retry={retry} />
         )}
       </Panel>
     </>
